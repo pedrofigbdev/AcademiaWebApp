@@ -72,6 +72,7 @@ export function ProfileForm() {
 - **NUNCA** use middleware para verificação de autenticação. **SEMPRE** faça a verificação de sessão na própria página usando `authClient.useSession()`.
 - Páginas protegidas devem redirecionar para `/auth` caso o usuário não esteja logado.
 - A página de login (`/auth`) deve redirecionar para `/` caso o usuário já esteja logado.
+-não ultilize middleware para verificação de autenticação, verifique na própria página.
 
 ## Imagens
 
