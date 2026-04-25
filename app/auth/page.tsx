@@ -23,9 +23,11 @@ export default function AuthPage() {
     setIsSigningIn(true);
     setSubmitError(null);
 
+    const callbackURL = new URL("/", window.location.origin).toString();
+
     const { data, error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: process.env.NEXT_PUBLIC_BASE_URL,
+      callbackURL,
     });
 
     if (error) {
@@ -53,13 +55,13 @@ export default function AuthPage() {
             className="absolute h-full w-full object-cover opacity-70"
             src="/login-bg.png"
             fill
-            priority
+            preload
           />
         </div>
       </div>
 
       <div className="absolute top-12 left-1/2 z-10 h-[38px] w-[85px] -translate-x-1/2">
-        <Image alt="Fit.ai Logo" src="/fitai-logo.svg" fill priority />
+        <Image alt="Fit.ai Logo" src="/fitai-logo.svg" fill />
       </div>
 
       <div className="relative z-10 mx-auto flex w-full max-w-[402px] flex-col items-center gap-10 rounded-t-[20px] bg-primary px-5 pt-12 pb-10 lg:gap-[60px]">
@@ -93,9 +95,10 @@ export default function AuthPage() {
         </div>
 
         <p className="whitespace-nowrap text-xs leading-[1.4] text-primary-foreground/70">
-          ©2026 FIT.AI. Todos os direitos reservados.
+          (c)2026 FIT.AI. Todos os direitos reservados.
         </p>
       </div>
     </main>
   );
 }
+
