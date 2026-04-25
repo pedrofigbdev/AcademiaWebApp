@@ -97,7 +97,6 @@ export type CreateWorkoutPlanBodyWorkoutDaysItemExercisesItem = {
 export type CreateWorkoutPlanBodyWorkoutDaysItem = {
   /** @minLength 1 */
   name: string;
-  coverImageUrl?: string;
   weekDay: CreateWorkoutPlanBodyWorkoutDaysItemWeekDay;
   isRest?: boolean;
   /** @minimum 1 */
@@ -108,7 +107,6 @@ export type CreateWorkoutPlanBodyWorkoutDaysItem = {
 export type CreateWorkoutPlanBody = {
   /** @minLength 1 */
   name: string;
-  coverImageUrl?: string;
   workoutDays: CreateWorkoutPlanBodyWorkoutDaysItem[];
 };
 

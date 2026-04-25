@@ -16,11 +16,14 @@ type HomeBottomNavProps = {
 
 export async function HomeBottomNav({ activeTab = "home" }: HomeBottomNavProps) {
   const today = dayjs().format("YYYY-MM-DD");
-  let todayWorkoutHref = "#";
+  let calendarHref = "#";
   const response = await getHomeData(today);
 
-  if (response.status === 200 && response.data.todayWorkoutDay) {
-    todayWorkoutHref = `/auth/workout-plans/${response.data.todayWorkoutDay.workoutPlanId}/days/${response.data.todayWorkoutDay.id}`;
+  if (response.status === 200) {
+    const planId = response.data.activeWorkoutPlanId || response.data.todayWorkoutDay?.workoutPlanId;
+    if (planId) {
+      calendarHref = `/workout-plans/${planId}`;
+    }
   }
 
   return (
@@ -36,7 +39,7 @@ export async function HomeBottomNav({ activeTab = "home" }: HomeBottomNavProps) 
         </Link>
       </Button>
 
-      {todayWorkoutHref !== "#" ? (
+      {calendarHref !== "#" ? (
         <Button
           asChild
           variant={activeTab === "calendar" ? "secondary" : "ghost"}
@@ -44,7 +47,7 @@ export async function HomeBottomNav({ activeTab = "home" }: HomeBottomNavProps) 
           aria-label="Calendario"
           className={`size-12 rounded-full ${activeTab === "calendar" ? "bg-muted text-foreground" : "text-muted-foreground"}`}
         >
-          <Link href={todayWorkoutHref} scroll={false}>
+          <Link href={calendarHref} scroll={false}>
             <Calendar className="size-6" strokeWidth={2} />
           </Link>
         </Button>
