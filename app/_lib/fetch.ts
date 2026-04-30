@@ -1,6 +1,16 @@
-import { cookies } from "next/headers";
+import { getServerSessionCookieHeader, getServerSessionToken } from "./auth-server";
 
 const getBody = <T>(c: Response | Request): Promise<T> => {
+  const contentType = c.headers.get("content-type") ?? "";
+
+  if ("status" in c && c.status === 204) {
+    return Promise.resolve(null as T);
+  }
+
+  if (!contentType.includes("application/json")) {
+    return Promise.resolve(null as T);
+  }
+
   return c.json() as Promise<T>;
 };
 
@@ -11,11 +21,24 @@ const getUrl = (contextUrl: string): string => {
 };
 
 const getHeaders = async (headers?: HeadersInit): Promise<HeadersInit> => {
-  const _cookies = await cookies();
-  return {
-    ...headers,
-    cookie: _cookies.toString(),
-  };
+  const requestHeaders = new Headers(headers);
+  const sessionCookieHeader = await getServerSessionCookieHeader();
+  const sessionToken = await getServerSessionToken();
+
+  if (sessionCookieHeader) {
+    requestHeaders.set("cookie", sessionCookieHeader);
+  }
+
+  if (sessionToken) {
+    requestHeaders.set("Authorization", `Bearer ${sessionToken}`);
+    requestHeaders.set("x-better-auth-session-token", sessionToken);
+  }
+
+  if (!requestHeaders.has("accept")) {
+    requestHeaders.set("accept", "application/json");
+  }
+
+  return requestHeaders;
 };
 
 export const customFetch = async <T>(

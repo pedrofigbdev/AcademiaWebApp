@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Calendar, CircleHelp, Dumbbell, Timer, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { hasServerSessionCookie } from "@/app/_lib/auth-server";
 import { getWorkoutDay } from "@/app/_lib/api/fetch-generated";
 import { HomeBottomNav } from "@/app/_components/home-bottom-nav";
 import { BackButton } from "./_components/back-button";
@@ -18,15 +19,41 @@ type WorkoutDayPageProps = {
 };
 
 export default async function WorkoutDayPage({ params }: WorkoutDayPageProps) {
-  const { planId, dayId } = await params;
-  const response = await getWorkoutDay(planId, dayId);
-
-  if (response.status === 401) {
+  if (!(await hasServerSessionCookie())) {
     redirect("/auth");
   }
 
+  const { planId, dayId } = await params;
+  let response;
+
+  try {
+    response = await getWorkoutDay(planId, dayId);
+  } catch (error) {
+    console.error("Falha ao buscar o dia de treino.", error);
+  }
+
+  if (response?.status === 401) {
+    redirect("/auth");
+  }
+
+  if (!response) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
+        <p className="text-sm text-destructive">
+          Nao foi possivel carregar o dia de treino.
+        </p>
+      </div>
+    );
+  }
+
   if (response.status !== 200) {
-    throw new Error("Nao foi possivel carregar o dia de treino.");
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
+        <p className="text-sm text-muted-foreground">
+          Dia de treino nao encontrado.
+        </p>
+      </div>
+    );
   }
 
   const workoutDay = response.data;

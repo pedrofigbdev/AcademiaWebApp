@@ -8,21 +8,33 @@ import {
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { hasServerSessionCookie } from "@/app/_lib/auth-server";
 import { getHomeData } from "@/app/_lib/api/fetch-generated";
 
 type HomeBottomNavProps = {
   activeTab?: "home" | "calendar" | "highlights" | "stats" | "profile";
+  calendarHref?: string;
 };
 
-export async function HomeBottomNav({ activeTab = "home" }: HomeBottomNavProps) {
+export async function HomeBottomNav({
+  activeTab = "home",
+  calendarHref: calendarHrefProp,
+}: HomeBottomNavProps) {
   const today = dayjs().format("YYYY-MM-DD");
-  let calendarHref = "#";
-  const response = await getHomeData(today);
+  let calendarHref = calendarHrefProp ?? "#";
+  const hasSession = calendarHrefProp ? true : await hasServerSessionCookie();
 
-  if (response.status === 200) {
-    const planId = response.data.activeWorkoutPlanId || response.data.todayWorkoutDay?.workoutPlanId;
-    if (planId) {
-      calendarHref = `/workout-plans/${planId}`;
+  if (!calendarHrefProp && hasSession) {
+    const response = await getHomeData(today);
+
+    if (response.status === 200) {
+      const planId =
+        response.data.activeWorkoutPlanId ||
+        response.data.todayWorkoutDay?.workoutPlanId;
+
+      if (planId) {
+        calendarHref = `/workout-plans/${planId}`;
+      }
     }
   }
 
@@ -75,14 +87,15 @@ export async function HomeBottomNav({ activeTab = "home" }: HomeBottomNavProps) 
       </Button>
 
       <Button
-        type="button"
-        variant="ghost"
+        asChild
+        variant={activeTab === "stats" ? "secondary" : "ghost"}
         size="icon"
-        disabled
         aria-label="Estatisticas"
-        className={`size-12 rounded-full ${activeTab === "stats" ? "bg-muted text-foreground" : "text-muted-foreground opacity-100 disabled:opacity-100"}`}
+        className={`size-12 rounded-full ${activeTab === "stats" ? "bg-muted text-foreground" : "text-muted-foreground"}`}
       >
-        <ChartNoAxesColumn className="size-6" strokeWidth={2} />
+        <Link href="/stats" scroll={false}>
+          <ChartNoAxesColumn className="size-6" strokeWidth={2} />
+        </Link>
       </Button>
 
       <Button

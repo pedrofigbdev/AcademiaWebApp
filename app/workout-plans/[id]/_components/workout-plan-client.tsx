@@ -13,6 +13,7 @@ import {
   Zap, 
 } from "lucide-react";
 
+
 export function WorkoutPlanClient({ data }: { data: GetWorkoutId200 }) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
@@ -78,7 +79,6 @@ export function WorkoutPlanClient({ data }: { data: GetWorkoutId200 }) {
         </div>
       </div>
 
-      {/* Lista de Dias */}
       <div className="flex flex-col gap-[12px] items-center p-[20px] w-full max-w-md mx-auto">
         {data.workoutDays.map((day, index) => {
           if (day.isRest) {
@@ -109,11 +109,15 @@ export function WorkoutPlanClient({ data }: { data: GetWorkoutId200 }) {
             "/workouts/superiores-1.png",
             "/workouts/inferiores-2.png",
             "/workouts/superiores-2.png",
+            "/workouts/inferiores-1.png",
+            "/workouts/superiores-2.png",
           ];
           const displayImage = day.coverImageUrl || fallbackImages[index % fallbackImages.length];
 
           return (
-            <div key={day.id} className="flex flex-col h-[200px] items-start justify-between p-[20px] relative rounded-[12px] shrink-0 w-full overflow-hidden">
+            <div  onClick={()=> router.push(`/workout-plans/${data.id}/days/${day.id}`)} 
+            key={day.id} 
+            className="flex flex-col h-[200px] items-start justify-between p-[20px] relative rounded-[12px] shrink-0 w-full overflow-hidden cursor-pointer">
               <Image
                 alt={day.name}
                 src={displayImage}
@@ -121,7 +125,8 @@ export function WorkoutPlanClient({ data }: { data: GetWorkoutId200 }) {
                 className="object-cover absolute inset-0 pointer-events-none rounded-[12px]"
                 unoptimized
               />
-              {/* Overlay degrade para as informações */}
+              
+              
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent pointer-events-none z-0" />
               
               <div className="flex items-center justify-center relative shrink-0 z-10 border border-transparent">

@@ -3,9 +3,14 @@
 import { revalidatePath } from "next/cache";
 import dayjs from "dayjs";
 import { redirect } from "next/navigation";
+import { hasServerSessionCookie } from "@/app/_lib/auth-server";
 import { startWorkoutSession, completeWorkoutSession } from "@/app/_lib/api/fetch-generated";
 
 export async function actionStartWorkoutSession(planId: string, dayId: string) {
+  if (!(await hasServerSessionCookie())) {
+    redirect("/auth");
+  }
+
   const result = await startWorkoutSession(planId, dayId);
 
   if (result.status === 401) {
@@ -20,6 +25,10 @@ export async function actionStartWorkoutSession(planId: string, dayId: string) {
 }
 
 export async function actionCompleteWorkoutSession(planId: string, dayId: string, sessionId: string) {
+  if (!(await hasServerSessionCookie())) {
+    redirect("/auth");
+  }
+
   const completedAt = dayjs().toISOString();
   const result = await completeWorkoutSession(planId, dayId, sessionId, { completedAt });
 

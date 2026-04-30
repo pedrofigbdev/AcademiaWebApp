@@ -3,9 +3,11 @@ import Image from "next/image";
 import { Flame } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { getServerSession, hasServerSessionCookie } from "./_lib/auth-server";
 import { getHomeData, type GetHomeData200ConsistencyByDay } from "./_lib/api/fetch-generated";
 import { HomeWorkoutDayCard } from "./_components/home-workout-day-card";
 import { HomeBottomNav } from "./_components/home-bottom-nav";
+import Link from "next/link";
 
 const HOME_BANNER_IMAGE =
   "/home-banner.jpg";
@@ -38,7 +40,7 @@ function getConsistencyStyles(
   const dayState = consistencyByDay[dayKey];
 
   if (dayState?.workoutDayCompleted) {
-    return "border-primary bg-primary";
+    return "border-blue-500 bg-blue-500";
   }
 
   if (dayState?.workoutDayStarted) {
@@ -53,19 +55,40 @@ function getConsistencyStyles(
 }
 
 export default async function HomePage() {
-  const today = dayjs();
-  const response = await getHomeData(today.format("YYYY-MM-DD"));
-
-  if (response.status === 401) {
+  if (!(await hasServerSessionCookie())) {
     redirect("/auth");
   }
 
-  if (response.status !== 200) {
-    throw new Error(`Nao foi possivel carregar a home. Status: ${response.status}`);
+  const today = dayjs();
+  const todayDate = today.format("YYYY-MM-DD");
+
+  let response;
+
+  try {
+    response = await getHomeData(todayDate);
+  } catch (error) {
+    console.error("Falha ao buscar dados da home.", error);
   }
 
-  const { todayWorkoutDay, workoutStreak, consistencyByDay } = response.data;
+  if (response?.status === 401) {
+    redirect("/auth");
+  }
+
+  if (response && response.status !== 200) {
+    console.error(`A API da home respondeu com erro [${response.status}]:`, JSON.stringify(response.data, null, 2));
+  }
+
+  const homeData = response?.status === 200 ? response.data : null;
+  const todayWorkoutDay = homeData?.todayWorkoutDay ?? null;
+  const workoutStreak = homeData?.workoutStreak ?? 0;
+  const consistencyByDay = homeData?.consistencyByDay ?? {};
+  const calendarPlanId =
+    homeData?.activeWorkoutPlanId ?? todayWorkoutDay?.workoutPlanId ?? null;
+  const calendarHref = calendarPlanId ? `/workout-plans/${calendarPlanId}` : "#";
   const currentDay = CURRENT_WEEKDAY_BY_DAYJS[today.day()];
+
+  const session = await getServerSession();
+const userName = session?.user?.name ?? "usuário";
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -96,14 +119,15 @@ export default async function HomePage() {
 
           <div className="relative flex items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <p className="text-4xl leading-[1.05] font-semibold">Ola, Pedro</p>
+             <p className="text-4xl leading-[1.05] font-semibold">Olá, {userName}</p>
               <p className="text-sm text-primary-foreground/70">Bora treinar hoje?</p>
             </div>
             <Button
               type="button"
               className="rounded-full px-4 py-2 text-sm leading-none font-semibold"
+              asChild
             >
-              Bora!
+              <Link href={todayWorkoutDay?.workoutPlanId ? `/workout-plans/${todayWorkoutDay?.workoutPlanId}` : "#"} >Bora!</Link>
             </Button>
           </div>
         </section>
@@ -121,6 +145,12 @@ export default async function HomePage() {
               Ver historico
             </Button>
           </div>
+
+          {homeData ? null : (
+            <p className="mb-3 text-sm text-muted-foreground">
+              Nao foi possivel carregar seus dados agora. Mostrando uma versao parcial da home.
+            </p>
+          )}
 
           <div className="flex items-stretch gap-3">
             <div className="flex min-w-0 flex-1 items-center justify-between rounded-[12px] border border-border bg-card px-5 py-5">
@@ -160,8 +190,9 @@ export default async function HomePage() {
               type="button"
               variant="link"
               className="h-auto px-0 text-xs leading-[1.4] text-primary"
+              asChild
             >
-              Ver treinos
+              <Link href={calendarHref} >Ver treinos</Link>
             </Button>
           </div>
 
@@ -169,7 +200,7 @@ export default async function HomePage() {
         </section>
       </div>
 
-      <HomeBottomNav />
+      <HomeBottomNav calendarHref={calendarHref} />
     </main>
   );
 }
