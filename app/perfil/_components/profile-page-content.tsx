@@ -12,8 +12,10 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/app/_lib/auth-client";
+import { ProfileTrainingDataDialog } from "@/app/_components/profile-training-data-dialog";
 import {
   getStoredProfileTrainingData,
+  storeProfileTrainingData,
   type ProfileTrainingData,
 } from "@/app/_lib/profile-training-data";
 import { ProfileMetricCard } from "@/app/perfil/_components/profile-metric-card";
@@ -26,6 +28,13 @@ type ProfilePageContentProps = {
 
 const FIGMA_AVATAR_IMAGE =
   "https://www.figma.com/api/mcp/asset/ab486b4c-7419-49da-b08c-c9e114bc69cd";
+
+const DEFAULT_TRAINING_DATA: ProfileTrainingData = {
+  weightInKilograms: 78.5,
+  heightInCentimeters: 178,
+  bodyFatPercentage: 15,
+  age: 26,
+};
 
 function formatNumber(value: number | null, fractionDigits = 0) {
   if (value === null) {
@@ -46,6 +55,7 @@ export function ProfilePageContent({
   const router = useRouter();
   const [displayTrainingData, setDisplayTrainingData] =
     useState<ProfileTrainingData | null>(trainingData);
+  const [isEditingTrainingData, setIsEditingTrainingData] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const avatarUrl = userImageUrl ?? FIGMA_AVATAR_IMAGE;
   const metrics = useMemo(
@@ -79,12 +89,16 @@ export function ProfilePageContent({
   );
 
   useEffect(() => {
-    if (!trainingData) {
-      window.queueMicrotask(() => {
-        setDisplayTrainingData(getStoredProfileTrainingData());
-      });
-    }
+    window.queueMicrotask(() => {
+      setDisplayTrainingData(getStoredProfileTrainingData() ?? trainingData);
+    });
   }, [trainingData]);
+
+  const handleSaveTrainingData = (data: ProfileTrainingData) => {
+    storeProfileTrainingData(data);
+    setDisplayTrainingData(data);
+    setIsEditingTrainingData(false);
+  };
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -148,6 +162,15 @@ export function ProfilePageContent({
 
           <Button
             type="button"
+            variant="secondary"
+            className="h-8 rounded-full px-4 text-sm font-semibold"
+            onClick={() => setIsEditingTrainingData(true)}
+          >
+            Alterar dados
+          </Button>
+
+          <Button
+            type="button"
             variant="ghost"
             className="h-8 rounded-full px-4 text-base font-semibold text-destructive hover:text-destructive"
             onClick={handleSignOut}
@@ -158,6 +181,17 @@ export function ProfilePageContent({
           </Button>
         </section>
       </div>
+
+      {isEditingTrainingData ? (
+        <ProfileTrainingDataDialog
+          title="Alterar dados"
+          description="Atualize seus dados de perfil quando precisar."
+          submitLabel="Salvar alterações"
+          initialData={displayTrainingData ?? DEFAULT_TRAINING_DATA}
+          onClose={() => setIsEditingTrainingData(false)}
+          onSave={handleSaveTrainingData}
+        />
+      ) : null}
     </main>
   );
 }
