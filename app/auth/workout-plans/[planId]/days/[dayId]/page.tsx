@@ -1,11 +1,11 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { Calendar, CircleHelp, Dumbbell, Timer, Zap } from "lucide-react";
+import { Calendar, Dumbbell, Timer, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { hasServerSessionCookie } from "@/app/_lib/auth-server";
 import { getWorkoutDay } from "@/app/_lib/api/fetch-generated";
 import { HomeBottomNav } from "@/app/_components/home-bottom-nav";
+import { ExerciseHelpButton } from "@/app/_components/exercise-help-button";
 import { BackButton } from "./_components/back-button";
 import { WorkoutSessionButton } from "./_components/workout-session-button";
 
@@ -123,15 +123,7 @@ export default async function WorkoutDayPage({ params }: WorkoutDayPageProps) {
                   {exercise.name}
                 </span>
 
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label="Ajuda"
-                  className="size-5 rounded-full p-0 text-muted-foreground hover:bg-transparent hover:text-muted-foreground"
-                >
-                  <CircleHelp className="size-5" strokeWidth={1.5} />
-                </Button>
+                <ExerciseHelpButton exerciseName={exercise.name} />
               </div>
 
               <div className="mt-3 flex flex-wrap gap-1.5">

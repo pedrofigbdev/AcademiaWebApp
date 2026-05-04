@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { AppProviders } from "@/app/_components/app-providers";
+import { CoachChatbot } from "@/app/_components/coach-chatbot";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +16,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <AppProviders>
+          {children}
+          <Suspense fallback={null}>
+            <CoachChatbot />
+          </Suspense>
+        </AppProviders>
+      </body>
     </html>
   );
 }

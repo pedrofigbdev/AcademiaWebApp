@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
         hostname: "figma-alpha-api.s3.us-west-2.amazonaws.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+        pathname: "**",
+      },
     ],
   },
 };

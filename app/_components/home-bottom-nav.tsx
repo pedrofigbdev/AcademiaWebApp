@@ -4,12 +4,13 @@ import {
   Calendar,
   ChartNoAxesColumn,
   House,
-  Sparkles,
-  UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { hasServerSessionCookie } from "@/app/_lib/auth-server";
-import { getHomeData } from "@/app/_lib/api/fetch-generated";
+import { getHomeData, getTrainData } from "@/app/_lib/api/fetch-generated";
+import { hasCompleteTrainingData } from "@/app/_lib/profile-training-data";
+import { ProfileCompletionButton } from "@/app/_components/profile-completion-button";
+import { ChatOpenButton } from "@/app/_components/chat-open-button";
 
 type HomeBottomNavProps = {
   activeTab?: "home" | "calendar" | "highlights" | "stats" | "profile";
@@ -23,6 +24,7 @@ export async function HomeBottomNav({
   const today = dayjs().format("YYYY-MM-DD");
   let calendarHref = calendarHrefProp ?? "#";
   const hasSession = calendarHrefProp ? true : await hasServerSessionCookie();
+  let shouldAskForTrainingData = hasSession;
 
   if (!calendarHrefProp && hasSession) {
     const response = await getHomeData(today);
@@ -35,6 +37,17 @@ export async function HomeBottomNav({
       if (planId) {
         calendarHref = `/workout-plans/${planId}`;
       }
+    }
+  }
+
+  if (hasSession) {
+    try {
+      const trainingDataResponse = await getTrainData();
+      shouldAskForTrainingData =
+        trainingDataResponse.status === 200 &&
+        !hasCompleteTrainingData(trainingDataResponse.data);
+    } catch (error) {
+      console.error("Falha ao buscar dados de perfil.", error);
     }
   }
 
@@ -76,15 +89,7 @@ export async function HomeBottomNav({
         </Button>
       )}
 
-      <Button
-        type="button"
-        size="icon-lg"
-        disabled
-        aria-label="Destaques"
-        className="size-14 rounded-full opacity-100 disabled:opacity-100"
-      >
-        <Sparkles className="size-6" strokeWidth={2} />
-      </Button>
+      <ChatOpenButton />
 
       <Button
         asChild
@@ -98,16 +103,10 @@ export async function HomeBottomNav({
         </Link>
       </Button>
 
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        disabled
-        aria-label="Perfil"
-        className={`size-12 rounded-full ${activeTab === "profile" ? "bg-muted text-foreground" : "text-muted-foreground opacity-100 disabled:opacity-100"}`}
-      >
-        <UserRound className="size-6" strokeWidth={2} />
-      </Button>
+      <ProfileCompletionButton
+        active={activeTab === "profile"}
+        shouldAskForTrainingData={shouldAskForTrainingData}
+      />
     </nav>
   );
 }
