@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { authClient } from "./auth-client";
 
 const BETTER_AUTH_SESSION_COOKIE_PATTERN =
   /^(?:__Secure-)?better-auth\.session_token(?:\.\d+)?$/;
@@ -38,11 +39,9 @@ export async function getServerSessionToken() {
     return null;
   }
 
-  // O valor do cookie better-auth.session_token é o próprio token
+  // O valor do cookie better-auth.session_token é o próprio token.
   return sessionCookies[0].value;
 }
-
-import { authClient } from "./auth-client";
 
 export async function getServerSession() {
   const cookieHeader = await getServerSessionCookieHeader();

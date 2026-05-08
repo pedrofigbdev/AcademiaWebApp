@@ -39,7 +39,7 @@ function getConsistencyStyles(
 ) {
   const dayState = consistencyByDay[dayKey];
 
-  if (dayState?.workoutDayCompleted) {
+  if (dayState?.workoutDayCompleted === true) {
     return "border-blue-500 bg-blue-500";
   }
 

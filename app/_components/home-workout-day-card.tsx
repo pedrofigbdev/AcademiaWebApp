@@ -5,6 +5,12 @@ import type { GetHomeData200TodayWorkoutDay } from "../_lib/api/fetch-generated"
 
 const DEFAULT_WORKOUT_IMAGE =
   "https://www.figma.com/api/mcp/asset/dd0a6242-96e2-4180-94cc-d58f31328b5b";
+const ALLOWED_IMAGE_HOSTNAMES = new Set([
+  "www.figma.com",
+  "s3-alpha-sig.figma.com",
+  "figma-alpha-api.s3.us-west-2.amazonaws.com",
+  "lh3.googleusercontent.com",
+]);
 
 const WEEKDAY_LABEL: Record<
   NonNullable<GetHomeData200TodayWorkoutDay>["weekDay"],
@@ -40,6 +46,20 @@ export function HomeWorkoutDayCard({ workoutDay }: HomeWorkoutDayCardProps) {
   }
 
   const durationInMinutes = Math.ceil(workoutDay.estimatedDurationInSeconds / 60);
+  const imageSrc = (() => {
+    const coverImageUrl = workoutDay.coverImageUrl;
+
+    if (!coverImageUrl) return DEFAULT_WORKOUT_IMAGE;
+
+    try {
+      const url = new URL(coverImageUrl);
+      return ALLOWED_IMAGE_HOSTNAMES.has(url.hostname)
+        ? coverImageUrl
+        : DEFAULT_WORKOUT_IMAGE;
+    } catch {
+      return DEFAULT_WORKOUT_IMAGE;
+    }
+  })();
 
   return (
     <Link
@@ -48,7 +68,7 @@ export function HomeWorkoutDayCard({ workoutDay }: HomeWorkoutDayCardProps) {
       className="relative flex h-[200px] w-full flex-col justify-between overflow-hidden rounded-[12px] p-5 text-background hover:opacity-90 transition-opacity"
     >
       <Image
-        src={workoutDay.coverImageUrl ?? DEFAULT_WORKOUT_IMAGE}
+        src={imageSrc}
         alt={`Capa do treino ${workoutDay.name}`}
         fill
         sizes="(max-width: 393px) 100vw, 393px"

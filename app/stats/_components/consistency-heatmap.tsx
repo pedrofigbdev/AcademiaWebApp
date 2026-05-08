@@ -1,22 +1,31 @@
 "use client";
 
 import dayjs from "dayjs";
-import { useState, useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 interface ConsistencyHeatmapProps {
-  consistencyByDay: Record<string, { workoutDayCompleted: boolean; workoutDayStarted: boolean }>;
+  consistencyByDay: Record<
+    string,
+    { workoutDayCompleted: boolean; workoutDayStarted: boolean }
+  >;
   initialMonths: string[];
 }
 
 const WEEK_DAYS_LABELS = ["S", "T", "Q", "Q", "S", "S", "D"];
 
-export function ConsistencyHeatmap({ consistencyByDay, initialMonths: initialMonthsISO }: ConsistencyHeatmapProps) {
-  const initialMonths = useMemo(() => initialMonthsISO.map(m => dayjs(m)), [initialMonthsISO]);
-  // initialMonths comes from server: [today-2, today-1, today]
-  // We'll use the index to navigate between them
-  const [currentMonthIdx, setCurrentMonthIdx] = useState(initialMonths.length - 1); // Start with the last month (today)
+export function ConsistencyHeatmap({
+  consistencyByDay,
+  initialMonths: initialMonthsISO,
+}: ConsistencyHeatmapProps) {
+  const initialMonths = useMemo(
+    () => initialMonthsISO.map((month) => dayjs(month)),
+    [initialMonthsISO],
+  );
+  const [currentMonthIdx, setCurrentMonthIdx] = useState(
+    initialMonths.length - 1,
+  );
 
   const month = initialMonths[currentMonthIdx];
   const monthName = month.format("MMMM");
@@ -25,28 +34,32 @@ export function ConsistencyHeatmap({ consistencyByDay, initialMonths: initialMon
 
   const weeks = useMemo(() => {
     let currentDay = startOfMonth.startOf("week");
-    
-    // Normalize to Monday start if needed (standard in many calendars)
+
     if (currentDay.day() === 0) {
-      currentDay = currentDay.add(1, "day");
+      currentDay = currentDay.subtract(6, "day");
     } else if (currentDay.day() > 1) {
       currentDay = currentDay.subtract(currentDay.day() - 1, "day");
-    } else if (currentDay.day() === 0) {
-       currentDay = currentDay.subtract(6, "day");
     }
 
     const result = [];
     let weekDayTracker = currentDay;
-    while (weekDayTracker.isBefore(endOfMonth) || weekDayTracker.isSame(endOfMonth, "day")) {
+
+    while (
+      weekDayTracker.isBefore(endOfMonth) ||
+      weekDayTracker.isSame(endOfMonth, "day")
+    ) {
       const week = [];
+
       for (let i = 0; i < 7; i++) {
         week.push(weekDayTracker);
         weekDayTracker = weekDayTracker.add(1, "day");
       }
+
       result.push(week);
     }
+
     return result;
-  }, [month, startOfMonth, endOfMonth]);
+  }, [startOfMonth, endOfMonth]);
 
   const handlePrevMonth = () => {
     if (currentMonthIdx > 0) {
@@ -63,7 +76,9 @@ export function ConsistencyHeatmap({ consistencyByDay, initialMonths: initialMon
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-[0.2em]">Consistência</h2>
+        <h2 className="text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">
+          Consistência
+        </h2>
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
@@ -89,24 +104,25 @@ export function ConsistencyHeatmap({ consistencyByDay, initialMonths: initialMon
       <div className="space-y-3">
         <p className="text-sm font-semibold capitalize">{monthName}</p>
         <div className="flex gap-2">
-          {/* Weekday Labels Column */}
           <div className="flex flex-col gap-2 pt-0.5">
-            {WEEK_DAYS_LABELS.map((label, i) => (
-              <div key={i} className="size-8 flex items-center justify-center text-[10px] text-muted-foreground font-bold">
+            {WEEK_DAYS_LABELS.map((label, index) => (
+              <div
+                key={`${label}-${index}`}
+                className="flex size-8 items-center justify-center text-[10px] font-bold text-muted-foreground"
+              >
                 {label}
               </div>
             ))}
           </div>
 
-          {/* Weeks Columns */}
-          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-            {weeks.map((week, weekIdx) => (
-              <div key={weekIdx} className="flex flex-col gap-2">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2">
+            {weeks.map((week, weekIndex) => (
+              <div key={weekIndex} className="flex flex-col gap-2">
                 {week.map((day) => {
                   const isCurrentMonth = day.isSame(month, "month");
                   const dateKey = day.format("YYYY-MM-DD");
                   const dayStats = consistencyByDay[dateKey];
-                  
+
                   let bgClass = "bg-background border-border";
                   if (isCurrentMonth) {
                     if (dayStats?.workoutDayCompleted) {
@@ -115,7 +131,7 @@ export function ConsistencyHeatmap({ consistencyByDay, initialMonths: initialMon
                       bgClass = "bg-primary/20 border-primary/20";
                     }
                   } else {
-                    bgClass = "opacity-0 pointer-events-none";
+                    bgClass = "pointer-events-none opacity-0";
                   }
 
                   return (

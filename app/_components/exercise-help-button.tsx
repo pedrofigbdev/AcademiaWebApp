@@ -27,7 +27,7 @@ export function ExerciseHelpButton({ exerciseName }: ExerciseHelpButtonProps) {
       onClick={() =>
         setChatParams({
           chat_open: true,
-          chat_initial_message: `Como executar o exercício ${exerciseName} corretamente?`,
+          chat_initial_message: `Quero 1 link clicavel do YouTube para aprender o exercicio ${exerciseName}. Responda no formato: Video: https://... e depois explique tecnica para iniciante e erros comuns em poucas linhas.`,
         })
       }
     >

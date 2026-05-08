@@ -10,6 +10,12 @@ import { BackButton } from "./_components/back-button";
 import { WorkoutSessionButton } from "./_components/workout-session-button";
 
 const DEFAULT_WORKOUT_IMAGE = "/home-banner.jpg";
+const ALLOWED_IMAGE_HOSTNAMES = new Set([
+  "www.figma.com",
+  "s3-alpha-sig.figma.com",
+  "figma-alpha-api.s3.us-west-2.amazonaws.com",
+  "lh3.googleusercontent.com",
+]);
 
 type WorkoutDayPageProps = {
   params: Promise<{
@@ -60,6 +66,18 @@ export default async function WorkoutDayPage({ params }: WorkoutDayPageProps) {
   const durationInMinutes = Math.ceil(
     workoutDay.estimatedDurationInSeconds / 60,
   );
+  const imageSrc = (() => {
+    if (!workoutDay.coverImageUrl) return DEFAULT_WORKOUT_IMAGE;
+
+    try {
+      const url = new URL(workoutDay.coverImageUrl);
+      return ALLOWED_IMAGE_HOSTNAMES.has(url.hostname)
+        ? workoutDay.coverImageUrl
+        : DEFAULT_WORKOUT_IMAGE;
+    } catch {
+      return DEFAULT_WORKOUT_IMAGE;
+    }
+  })();
 
   return (
     <main className="min-h-screen bg-background pb-28 text-foreground">
@@ -74,7 +92,7 @@ export default async function WorkoutDayPage({ params }: WorkoutDayPageProps) {
 
         <section className="relative h-[200px] w-full overflow-hidden rounded-[12px]">
           <Image
-            src={workoutDay.coverImageUrl ?? DEFAULT_WORKOUT_IMAGE}
+            src={imageSrc}
             alt={workoutDay.name}
             fill
             preload

@@ -4,12 +4,20 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { ArrowUp, Sparkles, X } from "lucide-react";
 import { parseAsBoolean, parseAsString, useQueryStates } from "nuqs";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { Streamdown } from "streamdown";
 import { Button } from "@/components/ui/button";
 
 const WELCOME_MESSAGES = [
-  "Bem-vindo ao FIT.AI! 🎉",
+  "Bem-vindo ao FIT.AI!",
   "O app que vai transformar a forma como você treina. Aqui você monta seu plano de treino personalizado, acompanha sua evolução com estatísticas detalhadas e conta com uma IA disponível 24h para te guiar em cada exercício.",
   "Tudo pensado para você alcançar seus objetivos de forma inteligente e consistente.",
   "Vamos configurar seu perfil?",
@@ -17,7 +25,15 @@ const WELCOME_MESSAGES = [
 
 const SUGGESTED_MESSAGE = "Monte meu plano de treino";
 
-function getMessageText(message: UIMessage) {
+type WelcomeMessage = {
+  id: string;
+  role: "assistant";
+  content: string;
+};
+
+function getMessageText(message: UIMessage | WelcomeMessage) {
+  if ("content" in message) return message.content;
+
   return message.parts
     .filter((part) => part.type === "text")
     .map((part) => part.text)
@@ -25,9 +41,9 @@ function getMessageText(message: UIMessage) {
 }
 
 export function CoachChatbot() {
-  const [input, setInput] = useState("");
   const sentInitialMessageRef = useRef<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const [input, setInput] = useState("");
   const [{ chat_open: isOpen, chat_initial_message: initialMessage }, setChatParams] =
     useQueryStates(
       {
@@ -36,13 +52,18 @@ export function CoachChatbot() {
       },
       { history: "push", shallow: false },
     );
-  const { messages, sendMessage, status } = useChat({
-    transport: new DefaultChatTransport({
-      api: "/ai",
-    }),
+  const transport = useMemo(
+    () => new DefaultChatTransport({ api: "/api/ai" }),
+    [],
+  );
+  const { messages, sendMessage, status, error, clearError } = useChat({
+    transport,
+    messages: [],
   });
+
   const hasMessages = messages.length > 0;
   const isBusy = status === "submitted" || status === "streaming";
+  const trimmedInput = input.trim();
   const visibleMessages = useMemo(
     () =>
       hasMessages
@@ -50,9 +71,21 @@ export function CoachChatbot() {
         : WELCOME_MESSAGES.map((message, index) => ({
             id: `welcome-${index}`,
             role: "assistant" as const,
-            parts: [{ type: "text" as const, text: message }],
+            content: message,
           })),
     [hasMessages, messages],
+  );
+
+  const sendTextMessage = useCallback(
+    async (text: string) => {
+      const trimmedText = text.trim();
+
+      if (!trimmedText || isBusy) return;
+
+      clearError();
+      await sendMessage({ text: trimmedText });
+    },
+    [clearError, isBusy, sendMessage],
   );
 
   useEffect(() => {
@@ -65,10 +98,11 @@ export function CoachChatbot() {
     }
 
     sentInitialMessageRef.current = initialMessage;
-    void sendMessage({ text: initialMessage }).then(() => {
+
+    void sendTextMessage(initialMessage).then(() => {
       void setChatParams({ chat_initial_message: null });
     });
-  }, [initialMessage, isOpen, sendMessage, setChatParams]);
+  }, [initialMessage, isOpen, sendTextMessage, setChatParams]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ block: "end" });
@@ -81,20 +115,17 @@ export function CoachChatbot() {
     });
   };
 
-  const sendTextMessage = (message: string) => {
-    const trimmedMessage = message.trim();
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!trimmedInput || isBusy) return;
 
-    if (!trimmedMessage || isBusy) {
-      return;
-    }
-
+    const message = trimmedInput;
     setInput("");
-    void sendMessage({ text: trimmedMessage });
+    void sendTextMessage(message);
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    sendTextMessage(input);
+  const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setInput(event.target.value);
   };
 
   if (!isOpen) {
@@ -143,7 +174,7 @@ export function CoachChatbot() {
           <div className="flex flex-col gap-3 px-5 pt-5">
             {visibleMessages.map((message) => {
               const isUserMessage = message.role === "user";
-              const messageText = getMessageText(message as UIMessage);
+              const messageText = getMessageText(message);
 
               return (
                 <div
@@ -174,7 +205,8 @@ export function CoachChatbot() {
                 <Button
                   type="button"
                   className="h-auto rounded-[12px] p-3 text-sm font-normal leading-[1.4]"
-                  onClick={() => sendTextMessage(SUGGESTED_MESSAGE)}
+                  disabled={isBusy}
+                  onClick={() => void sendTextMessage(SUGGESTED_MESSAGE)}
                 >
                   {SUGGESTED_MESSAGE}
                 </Button>
@@ -189,19 +221,28 @@ export function CoachChatbot() {
               </div>
             ) : null}
 
+            {error ? (
+              <div className="flex justify-start pr-10">
+                <div className="rounded-[12px] bg-destructive/10 p-3 text-sm leading-[1.4] text-destructive">
+                  {error.message?.trim() ||
+                    "Nao consegui responder agora. Tente novamente em instantes."}
+                </div>
+              </div>
+            ) : null}
+
             <div ref={messagesEndRef} />
           </div>
         </div>
 
         <form
           className="absolute bottom-0 left-0 flex w-full items-center gap-2 border-t border-border bg-background p-5"
-          onSubmit={handleSubmit}
+          onSubmit={handleFormSubmit}
         >
           <label className="min-w-0 flex-1">
             <span className="sr-only">Digite sua mensagem</span>
             <input
               value={input}
-              onChange={(event) => setInput(event.target.value)}
+              onChange={handleInputChange}
               placeholder="Digite sua mensagem"
               disabled={isBusy}
               className="h-[42px] w-full rounded-full border border-secondary bg-secondary px-4 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-70"
@@ -211,7 +252,7 @@ export function CoachChatbot() {
             type="submit"
             size="icon"
             aria-label="Enviar mensagem"
-            disabled={isBusy || input.trim().length === 0}
+            disabled={isBusy || trimmedInput.length === 0}
             className="size-[42px] rounded-full"
           >
             <ArrowUp className="size-5" strokeWidth={2} />
