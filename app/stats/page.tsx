@@ -74,17 +74,6 @@ export default async function StatsPage() {
             <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mb-1">Taxa de conclusão</p>
             <p className="text-2xl font-bold">{conclusionRate}%</p>
           </div>
-          <div className="bg-muted/30 p-4 rounded-2xl border border-border/50 col-span-2 flex items-center gap-4">
-            <div className="bg-primary/10 p-2.5 rounded-xl">
-              <Clock className="size-6 text-primary" />
-            </div>
-            <div>
-              <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mb-0.5">Tempo total de treino</p>
-              <p className="text-2xl font-bold">
-                {hours}h {minutes}m
-              </p>
-            </div>
-          </div>
         </div>
 
         <ConsistencyHeatmap 

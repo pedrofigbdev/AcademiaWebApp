@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
-  BicepsFlexed,
   LogOut,
   Ruler,
   User,
@@ -72,13 +71,7 @@ export function ProfilePageContent({
         ),
         label: "Cm",
       },
-      {
-        icon: BicepsFlexed,
-        value: displayTrainingData
-          ? `${formatNumber(displayTrainingData.bodyFatPercentage, 1)}%`
-          : "--",
-        label: "Gc",
-      },
+
       {
         icon: User,
         value: formatNumber(displayTrainingData?.age ?? null),
@@ -156,6 +149,7 @@ export function ProfilePageContent({
                 icon={metric.icon}
                 value={metric.value}
                 label={metric.label}
+                className={metric.label === "Anos" ? "col-span-2" : ""}
               />
             ))}
           </div>

@@ -38,6 +38,7 @@ export async function actionCompleteWorkoutSession(planId: string, dayId: string
 
   if (result.status === 200) {
     revalidatePath(`/workout-plans/${planId}/days/${dayId}`);
+    revalidatePath("/");
   }
 
   return result;

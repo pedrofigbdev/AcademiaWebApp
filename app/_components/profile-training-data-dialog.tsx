@@ -1,7 +1,6 @@
 "use client";
 
 import { X } from "lucide-react";
-import { parseAsBoolean, parseAsString, useQueryStates } from "nuqs";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,13 +56,6 @@ export function ProfileTrainingDataDialog({
 }: ProfileTrainingDataDialogProps) {
   const [formValues, setFormValues] = useState(() => toFormValues(initialData));
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [, setChatParams] = useQueryStates(
-    {
-      chat_open: parseAsBoolean.withDefault(false),
-      chat_initial_message: parseAsString,
-    },
-    { history: "push", shallow: false },
-  );
 
   const updateFormValue = (
     field: keyof ProfileTrainingData,
@@ -95,15 +87,6 @@ export function ProfileTrainingDataDialog({
     }
 
     onSave(parsedData.data);
-  };
-
-  const openBodyFatChat = () => {
-    onClose();
-    void setChatParams({
-      chat_open: true,
-      chat_initial_message:
-        "Não sei meu percentual de gordura corporal. Use a IA do Gemini para me ajudar a estimar meu GC: faça as perguntas necessárias, calcule uma estimativa e retorne um valor percentual claro para eu preencher no campo GC.",
-    });
   };
 
   return (
@@ -181,38 +164,8 @@ export function ProfileTrainingDataDialog({
               </span>
             ) : null}
           </label>
-
-          <label className="space-y-1.5">
-            <span className="text-xs font-medium text-muted-foreground">
-              GC (%)
-            </span>
-            <Input
-              inputMode="decimal"
-              min={1}
-              max={80}
-              step="0.1"
-              value={formValues.bodyFatPercentage}
-              onChange={(event) =>
-                updateFormValue("bodyFatPercentage", event.target.value, true)
-              }
-              aria-invalid={Boolean(fieldErrors.bodyFatPercentage)}
-            />
-            <Button
-              type="button"
-              variant="link"
-              className="h-auto px-0 text-xs leading-none text-primary"
-              onClick={openBodyFatChat}
-            >
-              não sei meu GC
-            </Button>
-            {fieldErrors.bodyFatPercentage ? (
-              <span className="block text-xs text-destructive">
-                {fieldErrors.bodyFatPercentage}
-              </span>
-            ) : null}
-          </label>
-
-          <label className="space-y-1.5">
+         
+          <label className="col-span-2 space-y-1.5">
             <span className="text-xs font-medium text-muted-foreground">
               Idade
             </span>
