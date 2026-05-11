@@ -44,7 +44,7 @@ export default async function StatsPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto min-h-screen w-full max-w-[393px] bg-background pb-[108px] px-5 pt-10">
+      <div className="mx-auto min-h-screen w-full max-w-screen-sm bg-background px-5 pt-10 pb-[108px] md:max-w-3xl md:px-8 lg:max-w-5xl lg:px-10">
         <h1 className="text-2xl font-bold mb-6">Estatísticas</h1>
 
         <div 
@@ -63,7 +63,7 @@ export default async function StatsPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 mb-10">
+        <div className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="bg-muted/30 p-4 rounded-2xl border border-border/50">
             <Trophy className="size-5 text-primary mb-3" />
             <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider mb-1">Treinos concluídos</p>

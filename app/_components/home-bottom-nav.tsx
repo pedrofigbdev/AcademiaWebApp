@@ -52,7 +52,7 @@ export async function HomeBottomNav({
   }
 
   return (
-    <nav className="fixed bottom-0 left-1/2 z-10 flex w-full max-w-[393px] -translate-x-1/2 items-center justify-center gap-4 rounded-t-[20px] border border-border bg-background px-4 py-4">
+    <nav className="fixed bottom-0 left-1/2 z-10 flex w-full max-w-screen-sm -translate-x-1/2 items-center justify-center gap-3 rounded-t-[20px] border border-border bg-background px-4 py-4 md:max-w-3xl md:gap-5 md:px-6 lg:max-w-5xl lg:gap-6 lg:px-8">
       <Button
         asChild
         variant={activeTab === "home" ? "secondary" : "ghost"}

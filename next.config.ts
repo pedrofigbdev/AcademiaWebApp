@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
         hostname: "lh3.googleusercontent.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "gw8hy3fdcv.ufs.sh",
+        pathname: "**",
+      },
     ],
   },
 };

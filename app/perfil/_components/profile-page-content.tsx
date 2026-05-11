@@ -111,14 +111,14 @@ export function ProfilePageContent({
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="relative mx-auto flex min-h-screen w-full max-w-[393px] flex-col bg-background pb-[108px]">
-        <header className="flex h-14 items-center px-5">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-screen-sm flex-col bg-background pb-[108px] md:max-w-3xl lg:max-w-5xl">
+        <header className="flex h-14 items-center px-5 md:px-8 lg:px-10">
           <p className="text-[22px] leading-[1.15] font-black tracking-normal uppercase">
             Fit.ai
           </p>
         </header>
 
-        <section className="flex flex-col items-center gap-5 px-5 pt-5">
+        <section className="flex flex-col items-center gap-5 px-5 pt-5 md:px-8 lg:px-10">
           <div className="flex w-full items-center justify-between">
             <div className="flex min-w-0 items-center gap-3">
               <div className="relative size-[52px] overflow-hidden rounded-full bg-muted">
@@ -142,14 +142,14 @@ export function ProfilePageContent({
             <div className="size-11" />
           </div>
 
-          <div className="grid w-full grid-cols-2 gap-3">
+          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {metrics.map((metric) => (
               <ProfileMetricCard
                 key={metric.label}
                 icon={metric.icon}
                 value={metric.value}
                 label={metric.label}
-                className={metric.label === "Anos" ? "col-span-2" : ""}
+                className={metric.label === "Anos" ? "sm:col-span-2 lg:col-span-1" : ""}
               />
             ))}
           </div>

@@ -138,7 +138,7 @@ export function CoachChatbot() {
         role="dialog"
         aria-modal="true"
         aria-label="Coach AI"
-        className="relative flex h-dvh w-full max-w-[393px] flex-col bg-background"
+        className="relative flex h-dvh w-full max-w-screen-sm flex-col bg-background md:max-w-3xl lg:max-w-5xl"
       >
         <header className="flex items-center justify-between border-b border-border p-5">
           <div className="flex items-center gap-2">

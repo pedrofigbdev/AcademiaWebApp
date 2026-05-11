@@ -13,31 +13,21 @@ const HOME_BANNER_IMAGE =
   "/home-banner.jpg";
 
 const CONSISTENCY_DAYS = [
-  { key: "MONDAY", label: "S" },
-  { key: "TUESDAY", label: "T" },
-  { key: "WEDNESDAY", label: "Q" },
-  { key: "THURSDAY", label: "Q" },
-  { key: "FRIDAY", label: "S" },
-  { key: "SATURDAY", label: "S" },
-  { key: "SUNDAY", label: "D" },
-] as const;
-
-const CURRENT_WEEKDAY_BY_DAYJS = [
-  "SUNDAY",
-  "MONDAY",
-  "TUESDAY",
-  "WEDNESDAY",
-  "THURSDAY",
-  "FRIDAY",
-  "SATURDAY",
+  { label: "S" },
+  { label: "T" },
+  { label: "Q" },
+  { label: "Q" },
+  { label: "S" },
+  { label: "S" },
+  { label: "D" },
 ] as const;
 
 function getConsistencyStyles(
-  dayKey: keyof GetHomeData200ConsistencyByDay,
+  dateKey: keyof GetHomeData200ConsistencyByDay,
   consistencyByDay: GetHomeData200ConsistencyByDay,
-  currentDay: (typeof CURRENT_WEEKDAY_BY_DAYJS)[number],
+  currentDateKey: string,
 ) {
-  const dayState = consistencyByDay[dayKey];
+  const dayState = consistencyByDay[dateKey];
 
   if (dayState?.workoutDayCompleted === true) {
     return "border-blue-500 bg-blue-500";
@@ -47,7 +37,7 @@ function getConsistencyStyles(
     return "border-primary/20 bg-primary/20";
   }
 
-  if (dayKey === currentDay) {
+  if (dateKey === currentDateKey) {
     return "border-2 border-primary bg-background";
   }
 
@@ -85,21 +75,28 @@ export default async function HomePage() {
   const calendarPlanId =
     homeData?.activeWorkoutPlanId ?? todayWorkoutDay?.workoutPlanId ?? null;
   const calendarHref = calendarPlanId ? `/workout-plans/${calendarPlanId}` : "#";
-  const currentDay = CURRENT_WEEKDAY_BY_DAYJS[today.day()];
+  const startOfWeek = today
+    .startOf("day")
+    .subtract((today.day() + 6) % 7, "day");
+  const currentDateKey = todayDate;
+  const consistencyDays = CONSISTENCY_DAYS.map((day, index) => ({
+    label: day.label,
+    dateKey: startOfWeek.add(index, "day").format("YYYY-MM-DD"),
+  }));
 
   const session = await getServerSession();
 const userName = session?.user?.name ?? "usuário";
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto min-h-screen w-full max-w-[393px] bg-background pb-[108px]">
-        <section className="relative flex h-[296px] flex-col justify-between overflow-hidden rounded-b-[20px] px-5 pt-5 pb-10 text-primary-foreground">
+      <div className="mx-auto min-h-screen w-full max-w-screen-sm bg-background pb-[108px] md:max-w-3xl lg:max-w-5xl">
+        <section className="relative flex h-[296px] flex-col justify-between overflow-hidden rounded-b-[20px] px-5 pt-5 pb-10 text-primary-foreground md:h-[320px] md:px-8 lg:h-[340px] lg:px-10">
           <Image
             src={HOME_BANNER_IMAGE}
             alt=""
             fill
             preload
-            sizes="(max-width: 393px) 100vw, 393px"
+            sizes="(max-width: 767px) 100vw, (max-width: 1023px) 768px, 1024px"
             className="object-cover"
           />
           <div
@@ -117,9 +114,9 @@ const userName = session?.user?.name ?? "usuário";
             />
           </div>
 
-          <div className="relative flex items-end justify-between gap-4">
+          <div className="relative flex items-end justify-between gap-4 md:gap-6">
             <div className="space-y-1.5">
-             <p className="text-4xl leading-[1.05] font-semibold">Olá, {userName}</p>
+             <p className="text-3xl leading-[1.05] font-semibold sm:text-4xl md:text-5xl">Olá, {userName}</p>
               <p className="text-sm text-primary-foreground/70">Bora treinar hoje?</p>
             </div>
             <Button
@@ -132,7 +129,7 @@ const userName = session?.user?.name ?? "usuário";
           </div>
         </section>
 
-        <section className="px-5 pt-5">
+        <section className="px-5 pt-5 md:px-8 lg:px-10">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-[18px] leading-[1.4] font-semibold">
               Consistencia
@@ -152,15 +149,15 @@ const userName = session?.user?.name ?? "usuário";
             </p>
           )}
 
-          <div className="flex items-stretch gap-3">
+          <div className="grid items-stretch gap-3 sm:grid-cols-[1fr_auto]">
             <div className="flex min-w-0 flex-1 items-center justify-between rounded-[12px] border border-border bg-card px-5 py-5">
-              {CONSISTENCY_DAYS.map((day) => (
-                <div key={day.key} className="flex flex-col items-center gap-1.5">
+              {consistencyDays.map((day) => (
+                <div key={day.dateKey} className="flex flex-col items-center gap-1.5">
                   <div
                     className={`size-5 rounded-[6px] ${getConsistencyStyles(
-                      day.key,
+                      day.dateKey,
                       consistencyByDay,
-                      currentDay,
+                      currentDateKey,
                     )}`}
                   />
                   <span className="text-xs leading-[1.4] text-muted-foreground">
@@ -170,7 +167,7 @@ const userName = session?.user?.name ?? "usuário";
               ))}
             </div>
 
-            <div className="flex items-center rounded-[12px] bg-streak px-5 py-2 text-streak-foreground">
+            <div className="flex items-center justify-center rounded-[12px] bg-streak px-5 py-2 text-streak-foreground sm:min-w-[112px]">
               <div className="flex items-center gap-2">
                 <Flame className="size-5 fill-streak-foreground text-streak-foreground" />
                 <span className="text-2xl leading-[1.15] font-semibold">
@@ -181,7 +178,7 @@ const userName = session?.user?.name ?? "usuário";
           </div>
         </section>
 
-        <section className="px-5 pt-5">
+        <section className="px-5 pt-5 md:px-8 lg:px-10">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-[18px] leading-[1.4] font-semibold">
               Treino de Hoje
