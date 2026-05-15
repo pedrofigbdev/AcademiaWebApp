@@ -14,10 +14,41 @@ const getBody = <T>(c: Response | Request): Promise<T> => {
   return c.json() as Promise<T>;
 };
 
-const getUrl = (contextUrl: string): string => {
-  const newUrl = new URL(`${process.env.NEXT_PUBLIC_API_URL}${contextUrl}`);
-  const requestUrl = new URL(`${newUrl}`);
-  return requestUrl.toString();
+const normalizeApiPath = (contextUrl: string) => {
+  if (
+    contextUrl.startsWith("/home/") ||
+    contextUrl.startsWith("/stats") ||
+    contextUrl.startsWith("/workout-plans") ||
+    contextUrl.startsWith("/me")
+  ) {
+    return `/api${contextUrl}`;
+  }
+
+  return contextUrl;
+};
+
+const getUrl = async (contextUrl: string): Promise<string> => {
+  const normalizedUrl = normalizeApiPath(contextUrl);
+
+  if (typeof window !== "undefined") {
+    return normalizedUrl;
+  }
+
+  const baseUrlFromEnv =
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null);
+  if (baseUrlFromEnv) {
+    return new URL(normalizedUrl, baseUrlFromEnv).toString();
+  }
+
+  const { headers } = await import("next/headers");
+  const requestHeaders = await headers();
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
+  const host =
+    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  const fallbackBaseUrl = host ? `${protocol}://${host}` : "http://localhost:3000";
+
+  return new URL(normalizedUrl, fallbackBaseUrl).toString();
 };
 
 const getHeaders = async (headers?: HeadersInit): Promise<HeadersInit> => {
@@ -45,7 +76,7 @@ export const customFetch = async <T>(
   url: string,
   options: RequestInit
 ): Promise<T> => {
-  const requestUrl = getUrl(url);
+  const requestUrl = await getUrl(url);
   const requestHeaders = await getHeaders(options.headers);
 
   const requestInit: RequestInit = {

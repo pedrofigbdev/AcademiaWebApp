@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { actionCompleteWorkoutSession, actionStartWorkoutSession } from "../_actions";
 import type { GetWorkoutDay200SessionsItem } from "@/app/_lib/api/fetch-generated";
+import { dayjs } from "@/app/_lib/dayjs";
 
 type WorkoutSessionButtonProps = {
   planId: string;
@@ -19,10 +20,23 @@ export function WorkoutSessionButton({
   const [isPending, startTransition] = useTransition();
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const inProgressSession = sessions.find(
-    (session) => session.startedAt && !session.completedAt,
-  );
-  const hasCompletedSession = sessions.some((session) => session.completedAt);
+  const todayDateKey = dayjs.utc().format("YYYY-MM-DD");
+
+  const inProgressSession = sessions.find((session) => {
+    if (!session.startedAt || session.completedAt) {
+      return false;
+    }
+
+    return dayjs.utc(session.startedAt).format("YYYY-MM-DD") === todayDateKey;
+  });
+
+  const hasCompletedSession = sessions.some((session) => {
+    if (!session.completedAt) {
+      return false;
+    }
+
+    return dayjs.utc(session.completedAt).format("YYYY-MM-DD") === todayDateKey;
+  });
 
   const handleStart = () => {
     startTransition(async () => {

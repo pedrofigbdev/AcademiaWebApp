@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { authClient } from "./auth-client";
+import { getAuth } from "./auth";
 
 const BETTER_AUTH_SESSION_COOKIE_PATTERN =
   /^(?:__Secure-)?better-auth\.session_token(?:\.\d+)?$/;
@@ -49,18 +49,14 @@ export async function getServerSession() {
 
   if (!cookieHeader && !sessionToken) return null;
 
-  const headers: Record<string, string> = {};
-  if (cookieHeader) headers.cookie = cookieHeader;
+  const headers = new Headers();
+  if (cookieHeader) headers.set("cookie", cookieHeader);
   if (sessionToken) {
-    headers.Authorization = `Bearer ${sessionToken}`;
-    headers["x-better-auth-session-token"] = sessionToken;
+    headers.set("Authorization", `Bearer ${sessionToken}`);
+    headers.set("x-better-auth-session-token", sessionToken);
   }
 
-  const { data } = await authClient.getSession({
-    fetchOptions: {
-      headers,
-    },
-  });
+  const session = await getAuth().api.getSession({ headers });
 
-  return data;
+  return session;
 }
