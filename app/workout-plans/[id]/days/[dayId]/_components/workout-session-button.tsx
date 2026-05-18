@@ -34,7 +34,6 @@ export function WorkoutSessionButton({
     if (!session.completedAt) {
       return false;
     }
-
     return dayjs.utc(session.completedAt).format("YYYY-MM-DD") === todayDateKey;
   });
 
